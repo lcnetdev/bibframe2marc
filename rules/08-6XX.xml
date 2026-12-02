@@ -346,7 +346,14 @@
               <case test="contains($relURI, '/fast/')">fast</case>
               <case test="contains($relURI, 'd-nb.info/gnd/')">gnd</case>
               <case test="not(contains($relURI, 'loc.gov/authorities/')) and 
-                          contains($vMainSourceUri, 'vocabulary/subjectSchemes/')">
+                          contains($vMainSourceUri, 'vocabulary/subjectSchemes/') and
+                          not(contains($vMainSourceUri, 'vocabulary/subjectSchemes/lcsh')) and 
+                          not(contains($vMainSourceUri, 'vocabulary/subjectSchemes/lcac')) and 
+                          not(contains($vMainSourceUri, 'vocabulary/subjectSchemes/cyac')) and 
+                          not(contains($vMainSourceUri, 'vocabulary/subjectSchemes/mesh')) and 
+                          not(contains($vMainSourceUri, 'vocabulary/subjectSchemes/nal')) and 
+                          not(contains($vMainSourceUri, 'vocabulary/subjectSchemes/cash'))
+                          ">
                 <transform>
                   <xsl:call-template name="tUriCode">
                     <xsl:with-param name="pUri" select="$vMainSourceUri"/>
