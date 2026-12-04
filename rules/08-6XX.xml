@@ -10,7 +10,7 @@
 
   <select xpath="bf:Work/bf:subject">
     <switch>
-      <case test="self::node()/*/bflc:marcKey |
+      <case test="self::node()/*/bflc:marcKey[contains(., '$')] |
                   self::node()/*/marc:record |
                   self::node()[contains(@rdf:resource, 'id.loc.gov') and not(contains(@rdf:resource, '/entities/')) and not(contains(@rdf:resource, '/vocabulary/')) and not(contains(@rdf:resource, 'REPLACE'))] |
                   self::node()/*[contains(@rdf:about, 'id.loc.gov') and not(contains(@rdf:about, '/entities/')) and not(contains(@rdf:about, '/vocabulary/')) and not(contains(@rdf:about, 'REPLACE'))] |
@@ -485,7 +485,6 @@
                         ( contains(*/@rdf:about, 'd-nb.info/') and contains(*/@rdf:about, '#') ) or 
                         contains(*/@rdf:about, 'homosaurus.org/v')
                       ) and
-                      not(*/bflc:marcKey) and 
                       (*/rdfs:label or */madsrdf:authoritativeLabel or */madsrdf:componentList)
                     ) and
                     not(*/*[local-name()='code'])]
