@@ -1006,7 +1006,9 @@
   </df>
 
   <df tag="382">
-    <context xpath="bf:Work/bf:ensemble/bf:Ensemble|bf:Work/bf:musicMedium/bf:MusicMedium[bflc:readMarc382]">
+    <context xpath="bf:Work/bf:ensemble/bf:Ensemble |
+                    bf:Work/bf:musicMedium/bf:MusicMedium[bflc:readMarc382] |
+                    bf:Work/bf:relation/bf:Relation[bf:relationship//@rdf:*[1] = 'http://id.loc.gov/vocabulary/relationship/aggregates']/bf:associatedResource/bf:Work[rdf:type/@rdf:resource='http://id.loc.gov/ontologies/bibframe/NotatedMusic']">
       <ind1 default="0">
         <switch>
           <case test="bf:status/@rdf:resource='http://id.loc.gov/vocabulary/mstatus/part' or
@@ -1015,6 +1017,15 @@
         </switch>
       </ind1>
       <ind2 default="1"/>
+      <switch>
+        <case test="ancestor::bf:Relation[bf:relationship//@rdf:*[1] = 'http://id.loc.gov/vocabulary/relationship/aggregates']/bf:associatedResource/bf:Work[rdf:type/@rdf:resource='http://id.loc.gov/ontologies/bibframe/NotatedMusic']">
+          <sf code="8">
+            <transform>
+              <xsl:value-of select="concat(count(ancestor::bf:relation/preceding-sibling::bf:relation), '\c')" />
+            </transform>
+          </sf>
+        </case>
+      </switch>
       <sf code="3" chopPunct="true" repeatable="false">
         <select xpath="bflc:appliesTo/bflc:AppliesTo/rdfs:label"/>
       </sf>
@@ -1129,7 +1140,8 @@
   <switch>
     <case test="bf:Work/bf:musicSerialNumber or
                 bf:Work/bf:musicOpusNumber or
-                bf:Work/bf:musicThematicNumber">
+                bf:Work/bf:musicThematicNumber 
+                ">
       <df tag="383">
         <ind1 default = " "/>
         <ind2 default = " "/>
@@ -1155,9 +1167,22 @@
   <df tag="383" lang-xpath=".">
     <context xpath="bf:Work/bf:identifiedBy/bf:SerialNumber[rdf:value] |
                     bf:Work/bf:identifiedBy/bf:OpusNumber[rdf:value] |
-                    bf:Work/bf:identifiedBy/bf:ThematicCatalogNumber[rdf:value] ">
+                    bf:Work/bf:identifiedBy/bf:ThematicCatalogNumber[rdf:value] |
+                    bf:Work/bf:relation/bf:Relation[bf:relationship//@rdf:*[1] = 'http://id.loc.gov/vocabulary/relationship/aggregates']/bf:associatedResource/bf:Work[rdf:type/@rdf:resource='http://id.loc.gov/ontologies/bibframe/NotatedMusic']/bf:identifiedBy/bf:SerialNumber[rdf:value] |
+                    bf:Work/bf:relation/bf:Relation[bf:relationship//@rdf:*[1] = 'http://id.loc.gov/vocabulary/relationship/aggregates']/bf:associatedResource/bf:Work[rdf:type/@rdf:resource='http://id.loc.gov/ontologies/bibframe/NotatedMusic']/bf:identifiedBy/bf:OpusNumber[rdf:value] |
+                    bf:Work/bf:relation/bf:Relation[bf:relationship//@rdf:*[1] = 'http://id.loc.gov/vocabulary/relationship/aggregates']/bf:associatedResource/bf:Work[rdf:type/@rdf:resource='http://id.loc.gov/ontologies/bibframe/NotatedMusic']/bf:identifiedBy/bf:ThematicCatalogNumber[rdf:value]
+                    ">
       <ind1 default = " "/>
       <ind2 default = " "/>
+      <switch>
+        <case test="ancestor::bf:Relation[bf:relationship//@rdf:*[1] = 'http://id.loc.gov/vocabulary/relationship/aggregates']/bf:associatedResource/bf:Work[rdf:type/@rdf:resource='http://id.loc.gov/ontologies/bibframe/NotatedMusic']">
+          <sf code="8">
+            <transform>
+              <xsl:value-of select="concat(count(ancestor::bf:relation/preceding-sibling::bf:relation), '\c')" />
+            </transform>
+          </sf>
+        </case>
+      </switch>
       <sf code="3" chopPunct="true" repeatable="false">
         <select xpath="bflc:appliesTo/bflc:AppliesTo/rdfs:label"/>
       </sf>
@@ -1179,9 +1204,21 @@
   </df>
 
   <df tag="384" lang-xpath=".">
-    <context xpath="bf:Work/bf:musicKey|bf:Work/bf:keyMode/bf:KeyMode/rdfs:label">
+    <context xpath="bf:Work/bf:musicKey |
+                    bf:Work/bf:keyMode/bf:KeyMode/rdfs:label |
+                    bf:Work/bf:relation/bf:Relation[bf:relationship//@rdf:*[1] = 'http://id.loc.gov/vocabulary/relationship/aggregates']/bf:associatedResource/bf:Work[rdf:type/@rdf:resource='http://id.loc.gov/ontologies/bibframe/NotatedMusic']/bf:keyMode/bf:KeyMode/rdfs:label
+                    ">
       <ind1 default = " "/>
       <ind2 default = " "/>
+      <switch>
+        <case test="ancestor::bf:Relation[bf:relationship//@rdf:*[1] = 'http://id.loc.gov/vocabulary/relationship/aggregates']/bf:associatedResource/bf:Work[rdf:type/@rdf:resource='http://id.loc.gov/ontologies/bibframe/NotatedMusic']">
+          <sf code="8">
+            <transform>
+              <xsl:value-of select="concat(count(ancestor::bf:relation/preceding-sibling::bf:relation), '\c')" />
+            </transform>
+          </sf>
+        </case>
+      </switch>
       <sf code="3" chopPunct="true"><select xpath="parent::bf:KeyMode/bflc:appliesTo/bflc:AppliesTo/rdfs:label"/></sf>
       <sf code="a" chopPunct="true"><select xpath="."/></sf>
     </context>

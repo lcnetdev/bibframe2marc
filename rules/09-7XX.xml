@@ -1069,6 +1069,7 @@
   <df tag="$vAddEntryTag" lang-xpath="rdfs:label" lang-prefer="transliterated">
     <context xpath="bf:Work/bf:contribution/*[not(local-name()='PrimaryContribution') and not(rdf:type[contains(@rdf:resource, '/PrimaryContribution')])]/bf:agent/*[(not(contains(@rdf:about, 'id.loc.gov')) or contains(@rdf:about, 'REPLACE')) and not(bflc:marcKey)] |
                     bf:Work/bf:relation/bf:Relation/bf:associatedResource/bf:*[(not(contains(@rdf:about, 'id.loc.gov')) or contains(@rdf:about, 'REPLACE')) and not(bflc:marcKey) and not(bf:hasInstance)]/bf:contribution/*/bf:agent/*[(not(contains(@rdf:about, 'id.loc.gov')) or contains(@rdf:about, 'REPLACE')) and not(bflc:marcKey)] |
+                    bf:Work/bf:relation/bf:Relation/bf:associatedResource/bf:Work[rdf:type/@rdf:resource='http://id.loc.gov/ontologies/bibframe/NotatedMusic' and not(bflc:marcKey) and not(bf:hasInstance)]/bf:contribution[1]/*/bf:agent/bf:* |
                     bf:Work/bf:relatedTo/bf:*[(not(contains(@rdf:about, 'id.loc.gov')) or contains(@rdf:about, 'REPLACE')) and not(bflc:marcKey) and not(bf:hasInstance)]/bf:contribution/*/bf:agent/* |
                     bf:Work/bf:hasPart/bf:*[(not(contains(@rdf:about, 'id.loc.gov')) or contains(@rdf:about, 'REPLACE')) and not(bflc:marcKey)]/bf:contribution/*/bf:agent/* |
                     bf:Instance/bf:contribution/*[not(local-name()='PrimaryContribution') and not(rdf:type[contains(@rdf:resource, '/PrimaryContribution')])]/bf:agent/*[(not(contains(@rdf:about, 'id.loc.gov')) or contains(@rdf:about, 'REPLACE')) and not(bflc:marcKey)] |
@@ -1125,17 +1126,17 @@
         </switch>
       </var>
       <var name="vWorkUri">
-        <transform><xsl:value-of select="../../../../@rdf:about"/></transform>
+        <transform><xsl:value-of select="ancestor::bf:Relation/bf:associatedResource/bf:*/@rdf:about"/></transform>
       </var>
       
       <var name="vTitleResourcePreNS">
         <!-- only look up id.loc.gov name authorities -->
         <switch>
-          <case test="../../../../bf:title/bf:Title/bflc:marcKey">
+          <case test="ancestor::bf:Relation/bf:associatedResource/bf:*/bflc:marcKey">
             <transform>
               <xsl:call-template name="tGetRelResource">
                 <xsl:with-param name="pUri" select="@rdf:about"/>
-                <xsl:with-param name="pContext" select="../../../../bf:title/bf:Title"/>
+                <xsl:with-param name="pContext" select="ancestor::bf:Relation/bf:associatedResource/bf:*/bf:title/bf:Title"/>
               </xsl:call-template>
             </transform>
           </case>
@@ -1154,6 +1155,35 @@
           <case test="$vTitleTag='100'">fhklmnoprst</case>
           <case test="$vTitleTag='110'">fhklmnoprst</case>
           <case test="$vTitleTag='111'">fhklnpst</case>
+        </switch>
+      </var>
+      
+      <var name="vShared4">
+        <switch>
+          <case test="ancestor::bf:Relation/bf:relationship//@rdf:*[1]">
+            <sf code="4">
+              <select xpath="ancestor::bf:Relation/bf:relationship//@rdf:*[1]"/>
+            </sf>
+          </case>
+          <case test="ancestor::bf:Relation/bf:relationship/bf:*/bf:code">
+            <sf code="4">
+              <select xpath="ancestor::bf:Relation/bf:relationship/bf:*/bf:code"/>
+            </sf>
+          </case>
+          <case test="../../bf:role//@rdf:*[1]">
+            <select xpath="../../bf:role//@rdf:*[1]"/>
+          </case>
+          <case test="../../bf:role/*[madsrdf:code or bf:code]">
+            <sf code="4">
+              <select xpath="ancestor::bf:Relation/bf:relationship/bf:*/bf:code"/>
+              <switch>
+                <case test="../../bf:role/bf:*/madsrdf:code">
+                  <select xpath="../../bf:role/bf:*/madsrdf:code"/>
+                </case>
+                <case test="default"><select xpath="../../bf:role/bf:*/bf:code"/></case>
+              </switch>
+            </sf>
+          </case>
         </switch>
       </var>
       
@@ -1184,6 +1214,8 @@
       <ind2 default=" ">
         <switch>
           <case test="ancestor::bf:hasPart">2</case>
+          <case test="contains(ancestor::bf:Relation/bf:relationship//@rdf:*[1], '/vocabulary/relationship/aggregates')">2</case>
+          <case test="contains(ancestor::bf:Relation/bf:relationship//@rdf:*[1], '/vocabulary/relationship/contains')">2</case>
         </switch>
       </ind2>
       <switch>
@@ -1226,9 +1258,18 @@
           <sf code="3" chopPunct="true" repeatable="false">
             <select xpath="bflc:appliesTo/bflc:AppliesTo/rdfs:label|../../../../bflc:appliesTo/bflc:AppliesTo/rdfs:label"/>
           </sf>
+          <switch>
+            <case test="ancestor::bf:Relation[bf:relationship//@rdf:*[1] = 'http://id.loc.gov/vocabulary/relationship/aggregates']/bf:associatedResource/bf:Work[rdf:type/@rdf:resource='http://id.loc.gov/ontologies/bibframe/NotatedMusic']">
+              <sf code="8">
+                <transform>
+                  <xsl:value-of select="concat(count(ancestor::bf:relation/preceding-sibling::bf:relation), '\c')" />
+                </transform>
+              </sf>
+            </case>
+          </switch>
           <!-- seem to have to hack this to get a match on @rdf:about attribute? -->
           <transform>
-            <xsl:for-each select="../../../../../../bflc:relationship/bflc:Relationship[bf:relatedTo/@rdf:resource=$vWorkUri]/bflc:relation/bflc:Relation/rdfs:label">
+            <xsl:for-each select="ancestor::bf:Relation/bf:relationship/bf:Relationship/rdfs:label|ancestor::bflc:Relationship[bf:relatedTo/@rdf:resource=$vWorkUri]/bflc:relation/bflc:Relation/rdfs:label">
               <marc:subfield code="i">
                 <xsl:call-template name="tChopPunct">
                   <xsl:with-param name="pString" select="."/>
@@ -1332,24 +1373,75 @@
             </case>
           </switch>
           <!-- nac $u -->
-          <sf code="4">
-            <select xpath="../../bf:role/*[madsrdf:code or bf:code]">
-              <switch>
-                <case test="madsrdf:code">
-                  <select xpath="madsrdf:code"/>
-                </case>
-                <case test="default"><select xpath="bf:code"/></case>
-              </switch>
-            </select>
-          </sf>
-          <sf code="4">
-            <select xpath="../../bf:role/bf:Role/@rdf:about|../../bf:role/@rdf:resource"/>
-          </sf>
+          <!-- title subfields -->
+          <switch>
+            <case test="exsl:node-set($vTitleResource)//marc:datafield[@tag=$vTitleTag]">
+              <transform>
+                <xsl:for-each select="exsl:node-set($vTitleResource)//marc:datafield[@tag=$vTitleTag]/marc:subfield[contains($vTitleSubfields,@code)]">
+                  <marc:subfield>
+                    <xsl:attribute name="code"><xsl:value-of select="@code"/></xsl:attribute>
+                    <xsl:value-of select="."/>
+                  </marc:subfield>
+                </xsl:for-each>
+              </transform>
+            </case>
+            <case test="ancestor::bf:Hub">
+          <select xpath="ancestor::bf:Hub">
+            <sf code="t" chopPunct="true" repeatable="false"><select xpath="bf:title/bf:Title/bf:mainTitle"/></sf>
+            <sf code="d" chopPunct="true"><select xpath="bf:legalDate"/></sf>
+            <sf code="f" chopPunct="true" repeatable="false"><select xpath="bf:originDate"/></sf>
+            <sf code="m" chopPunct="true"><select xpath="bf:musicMedium/bf:MusicMedium/rdfs:label"/></sf>
+            <sf code="n" chopPunct="true"><select xpath="bf:title/bf:Title[not(contains(rdf:type/@rdf:resource,'bibframe'))][1]/bf:partNumber"/></sf>
+            <sf code="p" chopPunct="true"><select xpath="bf:title/bf:Title[not(contains(rdf:type/@rdf:resource,'bibframe'))][1]/bf:partName"/></sf>
+            <sf code="r" chopPunct="true" repeatable="false"><select xpath="bf:musicKey"/></sf>
+            <sf code="s" chopPunct="true"><select xpath="bf:version"/></sf>
+          </select>
+            </case>
+            <case test="default">
+              <select xpath="ancestor::bf:Work[1]">
+                <sf code="t" chopPunct="true" repeatable="false"><select xpath="bf:title/bf:Title/bf:mainTitle"/></sf>
+                <sf code="d" chopPunct="true"><select xpath="bf:legalDate"/></sf>
+                <sf code="f" chopPunct="true" repeatable="false"><select xpath="bf:originDate"/></sf>
+                <sf code="m" chopPunct="true"><select xpath="bf:musicMedium/bf:MusicMedium/rdfs:label"/></sf>
+                <sf code="n" chopPunct="true"><select xpath="bf:title/bf:Title[not(contains(rdf:type/@rdf:resource,'bibframe'))][1]/bf:partNumber"/></sf>
+                <sf code="p" chopPunct="true"><select xpath="bf:title/bf:Title[not(contains(rdf:type/@rdf:resource,'bibframe'))][1]/bf:partName"/></sf>
+                <sf code="r" chopPunct="true" repeatable="false"><select xpath="bf:musicKey"/></sf>
+                <sf code="s" chopPunct="true"><select xpath="bf:version"/></sf>
+                <sf code="s" chopPunct="true">
+                  <select xpath="bf:ensembleSize">
+                    <switch>
+                      <case test="contains(self::node()//@rdf:*[1], 'ensemblesize/ensemble')">
+                       <transform><xsl:value-of select="'large ensemble'" /></transform>
+                      </case>
+                      <case test="contains(self::node()//@rdf:*[1], 'solind')">
+                        <transform><xsl:value-of select="'solo or individual'" /></transform>
+                      </case>
+                      <case test="contains(self::node()//@rdf:*[1], 'smens')">
+                        <transform><xsl:value-of select="'small ensemble'" /></transform>
+                      </case>
+                      <case test="default">
+                        <transform>
+                          <xsl:call-template name="tUriCode">
+                            <xsl:with-param name="pUri" select="self::node()//@rdf:*[1]" />
+                          </xsl:call-template>
+                        </transform>
+                      </case>
+                    </switch>
+                  </select>
+                </sf>
+                <transform><xsl:copy-of select="$vShared4" /></transform>
+                <sf code="1"><select xpath="@rdf:about"/></sf>
+              </select>
+            </case>
+          </switch>
+          
           <sf code="0"><select xpath="@rdf:about[not(contains(.,'example.org')) and 
-                                        not(contains(.,'REPLACE')) and 
-                                        not(contains(., 'id.oclc.org/worldcat/entity/')) and
-                                        not(contains(., 'isni.org/isni/')) and
-                                        (contains(., 'viaf.org/') and contains(., '#'))]"/></sf>
+            not(contains(., 'id.loc.gov/resources/works/')) and
+            not(contains(., 'id.loc.gov/resources/hubs/')) and
+            not(contains(.,'REPLACE')) and 
+            not(contains(., 'id.oclc.org/worldcat/entity/')) and
+            not(contains(., 'isni.org/isni/')) and
+            (contains(., 'viaf.org/') and contains(., '#'))]"/></sf>
           <sf code="0">
             <select xpath="bf:identifiedBy/bf:Identifier">
               <transform>
@@ -1366,37 +1458,16 @@
             </select>
           </sf>
           <sf code="1"><select xpath="@rdf:about[
-                            contains(., 'id.oclc.org/worldcat/entity/') or 
-                            contains(., 'isni.org/isni/') or
-                            (contains(., 'viaf.org/') and not(contains(., '#')))]"/></sf>
-
-          <!-- title subfields -->
-          <switch>
-            <case test="exsl:node-set($vTitleResource)//marc:datafield[@tag=$vTitleTag]">
-              <transform>
-                <xsl:for-each select="exsl:node-set($vTitleResource)//marc:datafield[@tag=$vTitleTag]/marc:subfield[contains($vTitleSubfields,@code)]">
-                  <marc:subfield>
-                    <xsl:attribute name="code"><xsl:value-of select="@code"/></xsl:attribute>
-                    <xsl:value-of select="."/>
-                  </marc:subfield>
-                </xsl:for-each>
-              </transform>
-            </case>
-            <case test="default">
+            contains(., 'id.loc.gov/resources/works/') or
+            contains(., 'id.loc.gov/resources/hubs/') or
+            contains(., 'id.oclc.org/worldcat/entity/') or 
+            contains(., 'isni.org/isni/') or
+            (contains(., 'viaf.org/') and not(contains(., '#')))]"/></sf>
+          
+          
           <select xpath="ancestor::bf:Hub">
-            <sf code="t" chopPunct="true" repeatable="false"><select xpath="bf:title/bf:Title/bf:mainTitle"/></sf>
-            <sf code="d" chopPunct="true"><select xpath="bf:legalDate"/></sf>
-            <sf code="f" chopPunct="true" repeatable="false"><select xpath="bf:originDate"/></sf>
-            <sf code="m" chopPunct="true"><select xpath="bf:musicMedium/bf:MusicMedium/rdfs:label"/></sf>
-            <sf code="n" chopPunct="true"><select xpath="bf:title/bf:Title[not(contains(rdf:type/@rdf:resource,'bibframe'))][1]/bf:partNumber"/></sf>
-            <sf code="p" chopPunct="true"><select xpath="bf:title/bf:Title[not(contains(rdf:type/@rdf:resource,'bibframe'))][1]/bf:partName"/></sf>
-            <sf code="r" chopPunct="true" repeatable="false"><select xpath="bf:musicKey"/></sf>
-            <sf code="s" chopPunct="true"><select xpath="bf:version"/></sf>
-          </select>
-            </case>
-          </switch>
-            <select xpath="ancestor::bf:Hub">
             <sf code="x" repeatable="false" chopPunct="true"><select xpath="bf:identifier/*[local-name()=Issn or rdf:type/@rdf:resource='http://id.loc.gov/ontologies/bibframe/Issn']/rdf:value"/></sf>
+            <transform><xsl:copy-of select="$vShared4" /></transform>
             <sf code="0"><select xpath="@rdf:about[not(contains(.,'example.org')) and not(contains(.,'REPLACE'))]"/></sf>
             <sf code="0">
               <select xpath="bf:identifiedBy/bf:Identifier">

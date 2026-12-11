@@ -2489,7 +2489,8 @@
       bf:Work/bf:genreForm/*[contains(@rdf:about, 'id.worldcat.org/fast/')] |
       //bf:Item/bf:genreForm/*[bflc:marcKey or marc:record] |
       //bf:Item/bf:genreForm[contains(@rdf:resource, 'id.loc.gov') and not(contains(@rdf:resource, '/vocabulary/')) and not(contains(@rdf:resource, 'REPLACE'))] |
-      //bf:Item/bf:genreForm/*[contains(@rdf:about, 'id.loc.gov') and not(contains(@rdf:about, '/vocabulary/')) and not(contains(@rdf:about, 'REPLACE'))]
+      //bf:Item/bf:genreForm/*[contains(@rdf:about, 'id.loc.gov') and not(contains(@rdf:about, '/vocabulary/')) and not(contains(@rdf:about, 'REPLACE'))] |
+      bf:Work/bf:relation/bf:Relation[bf:relationship//@rdf:*[1]='http://id.loc.gov/vocabulary/relationship/aggregates']/bf:associatedResource/bf:Work[rdf:type/@rdf:resource='http://id.loc.gov/ontologies/bibframe/NotatedMusic']/bf:genreForm/*[(bflc:marcKey or marc:record)]
       ">
       <!--
       <transform>
@@ -2562,6 +2563,15 @@
           <case test="bf:source[@rdf:resource='http://id.loc.gov/vocabulary/subjectSchemes/rvm']">6</case>
         </switch>
       </ind2>
+      <switch>
+        <case test="ancestor::bf:associatedResource">
+          <sf code="8">
+            <transform>
+              <xsl:value-of select="concat(count(ancestor::bf:relation/preceding-sibling::bf:relation), '\c')" />
+            </transform>
+          </sf>
+        </case>
+      </switch>
       <transform>
         <xsl:for-each select="$vRelResource//marc:datafield[starts-with(@tag, '1')]/marc:subfield[contains($vValidSubfields,@code)]">
           <marc:subfield>
